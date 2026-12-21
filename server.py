@@ -1,6 +1,9 @@
-"""Serve Fieldframe locally using Python's standard library."""
+"""Serve Fieldframe locally or as a restricted hosted demo."""
 
+import base64
+import hmac
 import json
+import os
 import re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from uuid import uuid4
@@ -31,9 +34,57 @@ ASSETS = {
 }
 
 
+def server_configuration():
+    mode = os.environ.get("FIELDFRAME_HOSTED", "0")
+    if mode == "0" and "RENDER" not in os.environ:
+        return ADDRESS, HOST, ORIGIN, None
+    if mode != "1":
+        raise SystemExit("Hosted startup requires FIELDFRAME_HOSTED=1.")
+
+    port = os.environ.get("PORT", "")
+    origin = os.environ.get("FIELDFRAME_ORIGIN", "")
+    username = os.environ.get("FIELDFRAME_DEMO_USERNAME", "")
+    password = os.environ.get("FIELDFRAME_DEMO_PASSWORD", "")
+    if not re.fullmatch(r"[0-9]{1,5}", port) or not 1 <= int(port) <= 65535:
+        raise SystemExit("Hosted startup requires a valid PORT.")
+    label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    match = re.fullmatch(rf"https://({label}(?:\.{label})+)", origin)
+    if not match or len(match[1]) > 253:
+        raise SystemExit("FIELDFRAME_ORIGIN must be a canonical HTTPS origin with a lowercase DNS hostname.")
+    if (not re.fullmatch(r"[!-~]+", username) or ":" in username
+            or not re.fullmatch(r"[!-~]+", password)):
+        raise SystemExit("Hosted startup requires valid FIELDFRAME_DEMO_USERNAME and FIELDFRAME_DEMO_PASSWORD.")
+    credentials = base64.b64encode(f"{username}:{password}".encode("ascii"))
+    return ("0.0.0.0", int(port)), match[1], origin, credentials
+
+
 class FieldframeHandler(BaseHTTPRequestHandler):
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        credentials = self.server.demo_credentials
+        if credentials is None:
+            return True
+        # Render terminates TLS at the public edge. Forwarded headers are ignored.
+        if self.headers.get_all("Host") != [self.server.allowed_host]:
+            self.json_reply(400, {"error": f"Open {self.server.origin} directly."})
+            return False
+        origins = self.headers.get_all("Origin")
+        if origins is not None and origins != [self.server.origin]:
+            self.json_reply(403, {"error": "Use the configured Fieldframe page."})
+            return False
+        values = self.headers.get_all("Authorization") or []
+        scheme, _, token = values[0].partition(" ") if len(values) == 1 else ("", "", "")
+        if (scheme.lower() == "basic" and token.isascii()
+                and hmac.compare_digest(token.encode("ascii"), credentials)):
+            return True
+        self.reply(401, b"Authentication required.", "text/plain")
+        return False
+
     def reply(self, status, body, content_type):
         self.send_response(status)
+        if status == 401:
+            self.send_header("WWW-Authenticate", 'Basic realm="Fieldframe demo"')
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
@@ -49,8 +100,8 @@ class FieldframeHandler(BaseHTTPRequestHandler):
         self.reply(status, json.dumps(data).encode("utf-8"), "application/json")
 
     def do_GET(self):
-        if self.headers.get_all("Host") != [HOST]:
-            self.json_reply(400, {"error": f"Open {ORIGIN} directly."})
+        if self.headers.get_all("Host") != [self.server.allowed_host]:
+            self.json_reply(400, {"error": f"Open {self.server.origin} directly."})
             return
 
         try:
@@ -77,9 +128,9 @@ class FieldframeHandler(BaseHTTPRequestHandler):
         if self.path != "/api/action":
             self.json_reply(404, {"error": "Action endpoint unavailable."})
             return
-        if (self.headers.get_all("Host") != [HOST]
-                or self.headers.get_all("Origin") != [ORIGIN]):
-            self.json_reply(403, {"error": "Actions require the local Fieldframe page."})
+        if (self.headers.get_all("Host") != [self.server.allowed_host]
+                or self.headers.get_all("Origin") != [self.server.origin]):
+            self.json_reply(403, {"error": "Actions require the Fieldframe page."})
             return
         try:
             action, task_id, details = self.read_action()
@@ -258,11 +309,15 @@ class LocalServer(HTTPServer):
 
 
 def main():
+    address, allowed_host, origin, credentials = server_configuration()
     try:
-        with LocalServer(ADDRESS, FieldframeHandler) as server:
+        with LocalServer(address, FieldframeHandler) as server:
+            server.allowed_host = allowed_host
+            server.origin = origin
+            server.demo_credentials = credentials
             server.activity = activity_logger()
             server.persona = {"name": "Team member", "context": uuid4().hex}
-            print(f"Fieldframe is available at {ORIGIN}/", flush=True)
+            print(f"Fieldframe is available at {origin}/", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:
         print("\nFieldframe stopped.")
