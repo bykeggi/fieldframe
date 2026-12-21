@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldframe — Campaign operations</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-brand-row">
+      <a class="brand" href="#overview">
+        <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="394 350 519 600" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M394 460 L570 351 L912 351 L824 476 L512 476 L512 627 L454 664 L454 908 L394 949 Z"/>
+          <path d="M513 631 L607 569 L816 569 L728 696 L567 696 L567 835 L513 871 Z"/>
+        </svg>fieldframe.
+      </a>
+    </div>
+    <nav id="navigation" aria-label="Workspace"></nav>
+    <p class="local"><span aria-hidden="true"></span> Local demo workspace</p>
+  </aside>
+  <main>
+    <header class="page-header">
+      <div>
+        <p id="scenario" class="support">Fictional campaign demo</p>
+        <h1 id="page-title" tabindex="-1">Campaign overview</h1>
+      </div>
+      <div class="workspace-toolbar">
+        <label class="workspace-field">Acting as
+          <select id="persona" class="persona-select" disabled>
+            <option>Team member</option>
+            <option>Admin</option>
+          </select>
+        </label>
+        <div id="workspace-utilities" class="workspace-utilities">
+          <button type="button" id="theme" class="utility-button" aria-label="Switch to light theme" title="Switch to light theme"></button>
+          <button type="button" id="workspace-menu" class="utility-button workspace-menu"
+            aria-label="Open workspace menu" title="Workspace menu" aria-haspopup="dialog"
+            aria-controls="workspace-drawer" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+        <div id="workspace-demo" class="workspace-field">
+          <span>Demo mode</span>
+          <button type="button" id="demo-controls" disabled>Demo controls</button>
+        </div>
+      </div>
+    </header>
+    <p id="feedback" role="status"></p>
+    <div id="content"><p>Loading campaign…</p></div>
+  </main>
+  <dialog id="workspace-drawer" class="workspace-drawer" aria-labelledby="workspace-drawer-title">
+    <div class="workspace-drawer-header">
+      <h2 id="workspace-drawer-title">Workspace navigation</h2>
+      <form method="dialog"><button autofocus>Close</button></form>
+    </div>
+  </dialog>
+  <dialog id="demo-panel" aria-labelledby="demo-title">
+    <form method="dialog"><button class="close">Close</button></form>
+    <h2 id="demo-title">Demo controls</h2>
+    <p>Simulate a signed deal to populate production. Reset clears scenario records and keeps the activity log.</p>
+    <div class="header-actions">
+      <button type="button" class="primary" id="signed">Simulate signed deal</button>
+      <button type="button" id="reset">Reset scenario</button>
+    </div>
+  </dialog>
+  <dialog id="reset-panel" aria-labelledby="reset-title">
+    <h2 id="reset-title">Reset this scenario?</h2>
+    <p>This clears milestones, completion history, executions and simulated outputs.</p>
+    <form method="dialog" class="header-actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="confirm" class="primary">Reset scenario</button>
+    </form>
+  </dialog>
+  <template id="billboard">
+    <svg class="billboard" viewBox="0 0 540 220" role="img" aria-label="Illustrative FORM &amp; FIELD Spring Collection billboard with sculptural green and cream forms">
+      <rect width="540" height="220" rx="8" fill="#A9B7A7"/>
+      <path d="M0 185 Q135 147 267 182 T540 171 V220 H0Z" fill="#849687"/>
+      <path d="M0 205 H540 V220 H0Z" fill="#63766A"/>
+      <path d="M141 168h17v52h-17zm248 0h17v52h-17z" fill="#33453B"/>
+      <rect x="50" y="20" width="440" height="157" rx="3" fill="#27362D"/>
+      <rect x="57" y="27" width="426" height="143" fill="#ECE9CE"/>
+      <path d="M311 170V100a47 47 0 0 1 94 0v70Z" fill="#586B4A"/>
+      <circle cx="421" cy="81" r="33" fill="#D5ED64"/>
+      <path d="M371 170v-37a42 42 0 0 1 84 0v37Z" fill="#A3A57D"/>
+      <path d="M448 170v-52a21 21 0 0 1 35-16v68Z" fill="#344734"/>
+      <text x="77" y="67" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#344734">FORM &amp; FIELD</text>
+      <text x="75" y="107" font-family="Georgia, serif" font-size="34" fill="#263C2B">Spring</text>
+      <text x="75" y="143" font-family="Georgia, serif" font-size="34" fill="#263C2B">Collection</text>
+    </svg>
+  </template>
+</body>
+</html>

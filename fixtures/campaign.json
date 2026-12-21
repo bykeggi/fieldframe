@@ -1,0 +1,8 @@
+{
+  "brand": "FORM & FIELD",
+  "campaign": "Spring Collection",
+  "markets": ["Los Angeles", "New York"],
+  "formats": ["billboards", "wild postings"],
+  "duration_weeks": 4,
+  "budget": {"currency": "USD", "amount": 24500}
+}

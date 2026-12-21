@@ -1,0 +1,42 @@
+[
+  {
+    "id": "lark-thread", "company": "Lark & Thread", "contact": "Mara Vale",
+    "role": "Marketing Director", "email": "mara@lark-thread.example", "industry": "Fashion",
+    "market": "Los Angeles", "campaign_fit": "Relevant", "intent": "interested"
+  },
+  {
+    "id": "dayglass", "company": "Dayglass Beauty", "contact": "Nina Moss",
+    "role": "Brand Director", "email": "nina@dayglass.example", "industry": "Beauty",
+    "market": "New York", "campaign_fit": "Relevant", "intent": "more-information"
+  },
+  {
+    "id": "copper-hush", "company": "Copper Hush Studio", "contact": "Theo Venn",
+    "role": "Partnerships Coordinator", "email": "theo@copper-hush.example", "industry": "Lifestyle",
+    "market": "Los Angeles", "campaign_fit": "Unknown", "intent": "ambiguous"
+  },
+  {
+    "id": "mere-market", "company": "Mere Market", "contact": "Rina Crest",
+    "role": "Founder", "email": "rina@mere-market.example", "industry": "Retail",
+    "market": "New York", "campaign_fit": "Relevant", "intent": "interested"
+  },
+  {
+    "id": "harbor-grid", "company": "Harbor Grid Systems", "contact": "Ian Quill",
+    "role": "Marketing Director", "email": "ian@harbor-grid.example", "industry": "Industrial software",
+    "market": "New York", "campaign_fit": "Not relevant", "intent": "none"
+  },
+  {
+    "id": "pale-terrace", "company": "Pale Terrace Goods", "contact": "Ada Brook",
+    "role": "Head of Growth", "email": "ada@pale-terrace.example", "industry": "Lifestyle",
+    "market": "San Francisco", "campaign_fit": "Not relevant", "intent": "none"
+  },
+  {
+    "id": "petal-index", "company": "Petal Index", "contact": "Leah Finch",
+    "role": "Founder", "email": "leah@petal-index.example", "industry": "Beauty",
+    "market": "Los Angeles", "campaign_fit": "Relevant", "intent": "decline"
+  },
+  {
+    "id": "serein-row", "company": "Serein Row", "contact": "Oren Pike",
+    "role": "Brand Director", "email": "oren@serein-row.example", "industry": "Fashion",
+    "market": "New York", "campaign_fit": "Relevant", "intent": "unsubscribe"
+  }
+]
